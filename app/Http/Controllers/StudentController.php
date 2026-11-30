@@ -641,15 +641,16 @@ public function bulkStore(Request $request)
             // ✅ Normalize spacing
             $line = preg_replace('/\s+/', ' ', $line);
         
-            // ✅ Extract phone number (last number in line)
-            preg_match('/(0\d{10})$/', $line, $phoneMatch);
-        
-            if (!$phoneMatch) {
-                $errors[] = "Line {$lineNumber}: Phone not found";
-                continue;
-            }
-        
-            $phone = $phoneMatch[1];
+            
+           // Extract Nigerian phone number (allow spaces)
+preg_match('/(?:\+?234|0)?[789][01]\d(?:\s*\d){7}$/', $line, $phoneMatch);
+
+if (!$phoneMatch) {
+    $errors[] = "Line {$lineNumber}: Phone not found";
+    continue;
+}
+
+$phone = preg_replace('/\s+/', '', $phoneMatch[0]);
         
             // ✅ Remove phone from line
             $lineWithoutPhone = trim(str_replace($phone, '', $line));
