@@ -11,16 +11,39 @@ class GuardianController extends Controller
     /**
      * Display a listing of guardians.
      */
-    public function index()
-    {
-        $user = Auth::user();
+    // public function index()
+    // {
+    //     $user = Auth::user();
 
-        $guardians = Guardian::withCount('students')
-                        ->where('school_id', $user->school_id)
-                        ->paginate(20);
+    //     $guardians = Guardian::withCount('students')
+    //                     ->where('school_id', $user->school_id)
+    //                     ->paginate(20);
 
-        return view('guardians.index', compact('guardians'));
-    }
+    //     return view('guardians.index', compact('guardians'));
+    // }
+
+
+
+public function index(Request $request)
+{
+    $user = Auth::user();
+
+    $search = trim($request->input('search', ''));
+
+    $guardians = Guardian::withCount('students')
+        ->where('school_id', $user->school_id)
+        ->when($search, function ($query) use ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%");
+            });
+        })
+        ->paginate(20)
+        ->withQueryString();
+
+    return view('guardians.index', compact('guardians', 'search'));
+}
+
 
     /**
      * Show the form for creating a new guardian.

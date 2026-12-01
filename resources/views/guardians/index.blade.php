@@ -20,6 +20,36 @@
 
             <div class="bg-white dark:bg-gray-900 shadow sm:rounded-lg p-4 sm:p-6 text-gray-900 dark:text-gray-100">
 
+{{-- Guardian Search --}}
+<form method="GET" action="{{ route('guardians.index') }}" class="mb-6">
+    <div class="flex flex-col sm:flex-row gap-2">
+        <input
+            type="text"
+            name="search"
+            value="{{ $search ?? '' }}"
+            placeholder="Search guardian by name or phone number..."
+            class="w-full sm:flex-1 rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:ring-green-500 focus:border-green-500"
+        >
+
+        <button
+            type="submit"
+            class="px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+        >
+            Search
+        </button>
+
+        @if(!empty($search))
+            <a
+                href="{{ route('guardians.index') }}"
+                class="px-5 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 text-center"
+            >
+                Clear
+            </a>
+        @endif
+    </div>
+</form>
+
+
                 {{-- Responsive Table/Card --}}
                 <table class="w-full border-collapse hidden md:table">
                     <thead>
