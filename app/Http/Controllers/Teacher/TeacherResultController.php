@@ -21,27 +21,63 @@ use App\Models\ResultAttendanceSummary;
 class TeacherResultController extends Controller
 {
     // List students for the teacher
-    public function index(Request $request)
-    {
-        $teacher = auth()->user()->teacher;
-        $classIds = $teacher->formClasses()->pluck('id');
+    // public function index(Request $request)
+    // {
+    //     $teacher = auth()->user()->teacher;
+    //     $classIds = $teacher->formClasses()->pluck('id');
 
-        // $query = Student::with('schoolClass')->whereIn('class_id', $classIds);
-        $query = Student::with('schoolClass')
-    ->whereIn('class_id', $classIds)
-    ->where('is_active', true);
+       
+    //     $query = Student::with('schoolClass')
+    // ->whereIn('class_id', $classIds)
+    // ->where('is_active', true);
 
-        if ($request->filled('name')) {
-            $query->where('name', 'like', '%' . $request->name . '%');
-        }
+    //     if ($request->filled('name')) {
+    //         $query->where('name', 'like', '%' . $request->name . '%');
+    //     }
 
-        $students = $query->orderBy('name')->paginate(10);
+    //     $students = $query->orderBy('name')->paginate(10);
 
-        return view('teachers.results.index', [
-            'students' => $students,
-            'totalStudents' => $students->total(),
-        ]);
+    //     return view('teachers.results.index', [
+    //         'students' => $students,
+    //         'totalStudents' => $students->total(),
+    //     ]);
+    // }
+
+
+public function index(Request $request)
+{
+    $teacher = auth()->user()->teacher;
+
+    $classes = $teacher->formClasses;
+    $classIds = $classes->pluck('id');
+
+    $selectedClassId = $request->input('class_id');
+
+    $query = Student::with('schoolClass')
+        ->whereIn('class_id', $classIds)
+        ->where('is_active', true);
+
+    // Filter by selected class, but only if assigned to this teacher
+    if ($selectedClassId && $classIds->contains((int) $selectedClassId)) {
+        $query->where('class_id', $selectedClassId);
+    } else {
+        $selectedClassId = '';
     }
+
+    if ($request->filled('name')) {
+        $query->where('name', 'like', '%' . $request->name . '%');
+    }
+
+    $students = $query->orderBy('name')->paginate(10)->withQueryString();
+
+    return view('teachers.results.index', [
+        'students' => $students,
+        'classes' => $classes,
+        'selectedClassId' => $selectedClassId,
+        'totalStudents' => $students->total(),
+    ]);
+}
+
     // Create result
     public function create(Request $request, Student $student)
 {

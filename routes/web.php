@@ -325,6 +325,8 @@ Route::middleware(['auth', 'teacher'])
         Route::get('/students', [TeacherStudentController::class, 'index'])->name('students');
         Route::get('/results', [TeacherResultController::class, 'index'])->name('results');
         Route::get('/classes', [TeacherClassController::class, 'index'])->name('classes');
+        Route::get('/classes/{class}/students', [ClassController::class, 'students'])
+    ->name('classes.students');
 
         // Annual Result
         Route::get('/results/annual/{student_id}/{session_id}', [TeacherResultController::class, 'annualResult'])

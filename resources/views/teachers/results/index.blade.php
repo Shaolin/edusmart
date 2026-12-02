@@ -16,9 +16,21 @@
 
                 <!-- FILTER FORM -->
                 <form method="GET" action="{{ route('teachers.results.index') }}" class="mb-4">
-                    <div class="flex flex-col sm:flex-row gap-3">
-                        <input type="text" name="name" value="{{ request('name') }}" placeholder="Search by student name"
-                               class="px-3 py-2 border rounded-lg dark:bg-gray-800 dark:text-gray-100 w-full sm:flex-1">
+                  <div class="flex flex-col sm:flex-row gap-3">
+    <select name="class_id"
+            class="px-3 py-2 border rounded-lg dark:bg-gray-800 dark:text-gray-100 w-full sm:flex-1">
+        <option value="">-- All Classes --</option>
+        @foreach($classes as $class)
+            <option value="{{ $class->id }}"
+                {{ (string) $selectedClassId === (string) $class->id ? 'selected' : '' }}>
+                {{ $class->name }} {{ $class->section }}
+            </option>
+        @endforeach
+    </select>
+
+    <input type="text" name="name" value="{{ request('name') }}"
+           placeholder="Search by student name"
+           class="px-3 py-2 border rounded-lg dark:bg-gray-800 dark:text-gray-100 w-full sm:flex-1">
                         <div class="flex gap-2 sm:gap-3 mt-2 sm:mt-0">
                             <button type="submit"
                                     class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 w-full sm:w-auto">
